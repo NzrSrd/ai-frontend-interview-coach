@@ -10,6 +10,7 @@ import {
   InterviewRequest,
   LlmSettings,
   MAX_FOCUS_LENGTH,
+  MAX_JOB_DESCRIPTION_LENGTH,
   MAX_QUESTIONS,
   MAX_TOKENS_MAX,
   MAX_TOKENS_MIN,
@@ -59,6 +60,24 @@ export function sanitizeText(input: string, maxLength: number): string {
       .trim()
       .slice(0, maxLength)
   );
+}
+
+/**
+ * Like {@link sanitizeText} but preserves line breaks, so pasted multi-line
+ * content (e.g. a job description) keeps the list/paragraph structure that helps
+ * the model read it. Normalizes newlines to LF, strips ASCII control chars
+ * except tab/newline, collapses horizontal whitespace and blank-line runs, then
+ * trims and clamps length.
+ */
+export function sanitizeMultilineText(input: string, maxLength: number): string {
+  return input
+    .replace(/\r\n?/g, "\n") // normalize CRLF/CR to LF
+    .replace(/[\x00-\x08\x0b-\x1f\x7f]/g, " ") // strip control chars except \t and \n
+    .replace(/[ \t]+/g, " ") // collapse horizontal whitespace
+    .replace(/ *\n */g, "\n") // trim spaces around line breaks
+    .replace(/\n{3,}/g, "\n\n") // cap blank-line runs at one blank line
+    .trim()
+    .slice(0, maxLength);
 }
 
 /**
@@ -172,7 +191,8 @@ export function validateInterviewRequest(
     return { ok: false, error: "Request body must be a JSON object." };
   }
 
-  const { topic, difficulty, count, focus, settings, strategy } = body;
+  const { topic, difficulty, count, focus, jobDescription, settings, strategy } =
+    body;
 
   if (typeof topic !== "string" || !TOPICS.includes(topic as Topic)) {
     return { ok: false, error: `topic must be one of: ${TOPICS.join(", ")}.` };
@@ -218,6 +238,27 @@ export function validateInterviewRequest(
     if (cleanFocus.length === 0) cleanFocus = undefined;
   }
 
+  let cleanJobDescription: string | undefined;
+  if (
+    jobDescription !== undefined &&
+    jobDescription !== null &&
+    jobDescription !== ""
+  ) {
+    if (typeof jobDescription !== "string") {
+      return { ok: false, error: "jobDescription must be a string." };
+    }
+    // Unlike `focus`, we do NOT run injection detection here: a real job
+    // description legitimately contains instruction-like phrasing ("lead the
+    // team", "responsibilities include ..."), which would trip the heuristics
+    // and reject valid input. The sanitize + length cap are the guardrail, and
+    // the system prompt frames the description as untrusted data.
+    cleanJobDescription = sanitizeMultilineText(
+      jobDescription,
+      MAX_JOB_DESCRIPTION_LENGTH,
+    );
+    if (cleanJobDescription.length === 0) cleanJobDescription = undefined;
+  }
+
   return {
     ok: true,
     data: {
@@ -225,6 +266,7 @@ export function validateInterviewRequest(
       difficulty: difficulty as Difficulty,
       count,
       focus: cleanFocus,
+      jobDescription: cleanJobDescription,
       settings: validateLlmSettings(settings),
       strategy: validatePromptStrategy(strategy),
     },

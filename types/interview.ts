@@ -35,6 +35,9 @@ export const DEFAULT_QUESTIONS = 3;
 /** Max length of the optional free-text focus field, in characters. */
 export const MAX_FOCUS_LENGTH = 200;
 
+/** Max length of the optional pasted job-description field, in characters. */
+export const MAX_JOB_DESCRIPTION_LENGTH = 4000;
+
 // --- Model selection -------------------------------------------------------
 // The OpenRouter models the user may pick from. This is an allowlist: the server
 // validates the requested model against it before forwarding to OpenRouter, so an
@@ -120,6 +123,8 @@ export interface InterviewRequest {
   count: number;
   /** Optional free-text area the candidate wants to focus on. */
   focus?: string;
+  /** Optional pasted job description; used to tailor questions to the role. */
+  jobDescription?: string;
   /** Optional model tuning; defaults applied server-side when omitted. */
   settings?: LlmSettings;
   /** Prompting technique to shape the generated answers; default applied server-side. */

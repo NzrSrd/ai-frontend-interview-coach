@@ -17,6 +17,7 @@ import {
   Topic,
   TOPICS,
 } from "@/types/interview";
+import JobDescriptionField from "@/components/JobDescriptionField";
 import LoadingState from "@/components/LoadingState";
 import ResultCard from "@/components/ResultCard";
 import SettingsSidebar from "@/components/SettingsSidebar";
@@ -31,6 +32,7 @@ export default function InterviewForm() {
   const [difficulty, setDifficulty] = useState<Difficulty>("mid");
   const [count, setCount] = useState<number>(DEFAULT_QUESTIONS);
   const [focus, setFocus] = useState<string>("");
+  const [jobDescription, setJobDescription] = useState<string>("");
   const [settings, setSettings] = useState<LlmSettings>(DEFAULT_LLM_SETTINGS);
   const [strategy, setStrategy] = useState<PromptStrategy>(DEFAULT_STRATEGY);
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
@@ -69,6 +71,7 @@ export default function InterviewForm() {
       difficulty,
       count,
       focus: focus.trim() || undefined,
+      jobDescription: jobDescription.trim() || undefined,
       settings,
       strategy,
     };
@@ -235,6 +238,12 @@ export default function InterviewForm() {
             className="rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-500 disabled:opacity-50 dark:border-zinc-700"
           />
         </label>
+
+        <JobDescriptionField
+          value={jobDescription}
+          onChange={setJobDescription}
+          disabled={busy}
+        />
 
         <button
           type="submit"
