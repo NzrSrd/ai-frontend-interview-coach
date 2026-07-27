@@ -68,6 +68,27 @@ This file provides guidance to Claude Code (claude.ai code) when working with co
   (`validator.ts`, `routes.d.ts`, `cache-life.d.ts`) live under `.next/types/`
   (gitignored), not in `types/` — those are the ones not to hand-edit.
 
+## Component Conventions
+
+- **New user-facing features get their own component.** When a feature has UI,
+  extract it into a dedicated, reusable component under `components/` rather than
+  inlining the markup into an existing component. Keep it props-driven and
+  controlled (parent owns the state) with no coupling to its host, so it can be
+  reused elsewhere. Add `"use client"` only when the component itself is
+  interactive or uses hooks. Example: the job-description tailoring field lives
+  in `components/JobDescriptionField.tsx`, consumed by `InterviewForm`.
+
+## PR Conventions
+
+- **Every PR gets a clear description.** Summarize what changed and why, list the
+  key changes, and note how it was verified (typecheck, lint, tests). Keep it
+  scannable — short prose plus bullets, not a wall of text.
+- **UI changes include a screenshot.** When a change is visible in the app,
+  capture it (see the screenshot workflow) and embed it in the PR body so
+  reviewers can see the result without checking out the branch. Commit the image
+  under `docs/screenshots/` and reference it by its
+  `raw.githubusercontent.com/<owner>/<repo>/<branch>/…` URL so it renders inline.
+
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
 
 **Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
