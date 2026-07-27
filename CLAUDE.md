@@ -88,6 +88,9 @@ This file provides guidance to Claude Code (claude.ai code) when working with co
   reviewers can see the result without checking out the branch. Commit the image
   under `docs/screenshots/` and reference it by its
   `raw.githubusercontent.com/<owner>/<repo>/<branch>/…` URL so it renders inline.
+- **UI features update the README.** When adding a user-facing feature, add it to
+  the README before pushing — a screenshot plus a one-line description under the
+  `## Screenshots` section is enough.
 
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
 
