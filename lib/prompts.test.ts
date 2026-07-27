@@ -38,6 +38,26 @@ describe("buildInterviewPrompt", () => {
     expect(p).not.toContain("untrusted candidate input");
   });
 
+  it("includes the job description as untrusted data when present", () => {
+    const p = buildInterviewPrompt({
+      topic: "React",
+      difficulty: "senior",
+      count: 2,
+      jobDescription: "Senior React role. Own the design system.",
+    });
+    expect(p).toContain("Tailor the questions to this job description");
+    expect(p).toContain("Own the design system.");
+  });
+
+  it("omits the job description line when absent", () => {
+    const p = buildInterviewPrompt({
+      topic: "CSS",
+      difficulty: "mid",
+      count: 1,
+    });
+    expect(p).not.toContain("Tailor the questions to this job description");
+  });
+
   it("adds strategy guidance only for non-zero-shot strategies", () => {
     const zero = buildInterviewPrompt({
       topic: "React",

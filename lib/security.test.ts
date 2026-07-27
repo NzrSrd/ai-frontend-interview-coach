@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   sanitizeText,
+  sanitizeMultilineText,
   detectPromptInjection,
   validateLlmSettings,
   validatePromptStrategy,
@@ -34,6 +35,17 @@ describe("sanitizeText", () => {
   it("trims and clamps to maxLength", () => {
     expect(sanitizeText("   hello   ", 100)).toBe("hello");
     expect(sanitizeText("abcdef", 3)).toBe("abc");
+  });
+});
+
+describe("sanitizeMultilineText", () => {
+  it("preserves line breaks while stripping control chars and blank runs", () => {
+    expect(sanitizeMultilineText("a\r\n\n\n\nb\tc\x00", 100)).toBe("a\n\nb c");
+  });
+
+  it("trims and clamps to maxLength", () => {
+    expect(sanitizeMultilineText("  a\n\nb  ", 100)).toBe("a\n\nb");
+    expect(sanitizeMultilineText("abcdef", 3)).toBe("abc");
   });
 });
 
@@ -149,6 +161,30 @@ describe("validateInterviewRequest", () => {
     const r = validateInterviewRequest({ ...base, focus: "  hooks\n\nperf  " });
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.data.focus).toBe("hooks perf");
+  });
+
+  it("sanitizes a job description and preserves its line breaks", () => {
+    const r = validateInterviewRequest({
+      ...base,
+      jobDescription: "Senior React Engineer\r\n\n- Own the design system",
+    });
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.data.jobDescription).toBe(
+        "Senior React Engineer\n\n- Own the design system",
+      );
+    }
+  });
+
+  it("accepts a job description with instruction-like phrasing (no injection reject)", () => {
+    // Unlike `focus`, a JD legitimately contains words like "responsibilities"
+    // and "lead" — it must not be rejected as an injection attempt.
+    const r = validateInterviewRequest({
+      ...base,
+      jobDescription: "Responsibilities include leading the team.",
+    });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.data.jobDescription).toContain("Responsibilities");
   });
 });
 
