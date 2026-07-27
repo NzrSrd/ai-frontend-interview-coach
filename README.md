@@ -15,6 +15,12 @@ strategy, temperature, token budget, and reasoning effort.
 
 ![Home page: pick a topic, difficulty, number of questions, and an optional focus area, then generate](docs/screenshots/home.png)
 
+### Tailor to a job description
+
+Paste a job posting and the generated questions are focused on that role's stack, responsibilities, and seniority.
+
+![Interview form with a job description pasted in, tailoring the generated questions to the role](docs/screenshots/job-description.png)
+
 ### Questions, answers, and follow-ups
 
 ![Generated interview: each question has a model answer and likely follow-ups](docs/screenshots/results.png)
