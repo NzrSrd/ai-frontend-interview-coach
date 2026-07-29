@@ -32,9 +32,9 @@ export default function RootLayout({
     >
       <body>
         <Navbar />
-        <main className="flex min-h-full flex-col">
+        <div className="flex min-h-full flex-col">
           <ViewTransition default="page-fade">{children}</ViewTransition>
-        </main>
+        </div>
       </body>
     </html>
   );
