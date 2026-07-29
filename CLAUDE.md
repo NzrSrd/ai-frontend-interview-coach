@@ -77,6 +77,11 @@ This file provides guidance to Claude Code (claude.ai code) when working with co
   reused elsewhere. Add `"use client"` only when the component itself is
   interactive or uses hooks. Example: the job-description tailoring field lives
   in `components/JobDescriptionField.tsx`, consumed by `InterviewForm`.
+- **React/Next.js UI work uses the `react-nextjs-patterns` skill.** Before
+  writing or changing any component, page, layout, route handler, or hook,
+  invoke the `react-nextjs-patterns` skill and follow its App Router / React 19
+  guidance (server/client boundary, async params, Server Actions, Suspense,
+  compiler-aware performance). This applies even to small UI-only tweaks.
 
 ## PR Conventions
 
